@@ -17,15 +17,16 @@ export const ENERLIGHT_SCENES = [
     tagTitle: "São José do Rio Preto"
   },
   {
-    image: "/images/hero/posto-noite.webp",
+    image: "/images/hero/postos-bandeiras.webp",
+    imagePosition: "72% center", // no celular, mostra os postos e não o lado escuro da arte
     label: "Postos de combustíveis",
     title: "Da pista à conveniência,",
     highlight: "iluminação para cada área.",
     text: "Soluções LED para pistas de abastecimento, marquises e lojas de conveniência.",
     primary: { label: "Explorar a Linha Petro", href: "/segmentos/petro" },
     secondary: { label: "Projeto luminotécnico", href: "#projeto-luminotecnico" },
-    tagSmall: "Pista e conveniência",
-    tagTitle: "Posto Chiesa JK"
+    tagSmall: "Postos de combustíveis · Imagem ilustrativa",
+    tagTitle: "Pista, marquise e conveniência"
   },
   {
     image: "/images/hero/atacado.webp",
