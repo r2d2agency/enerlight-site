@@ -1,4 +1,5 @@
 import Header from "../../../components/sections/Header";
+import { getSegmentList } from "../../../components/sections/Segments";
 import Hero from "../../../components/sections/Hero";
 import PetroPrime from "../../../components/sections/PetroPrime";
 import Reveal from "../../../components/Reveal";
@@ -6,6 +7,7 @@ import Contact from "../../../components/sections/Contact";
 import { Action, Kicker } from "../../../components/ui";
 
 import { pageMeta } from "../../../lib/seo";
+export const dynamic = "force-dynamic";
 export const metadata = pageMeta({
   title: "Linha Petro: iluminação LED para postos de combustíveis | Enerlight",
   description: "Luminárias LED e projetos luminotécnicos para pista, marquise, loja de conveniência e estacionamento de postos de combustíveis. Fornecedor homologado pelas principais bandeiras.",
@@ -58,9 +60,10 @@ const questions = [
 
 const catalog = "/catalogos/enerlight-petro.pdf";
 
-export default function PetroPage() {
+export default async function PetroPage() {
+  const segmentList = await getSegmentList();
   return <>
-    <Header homePath="/" />
+    <Header homePath="/" segmentList={segmentList} />
     <main id="inicio" className="petro-page">
       <Hero slides={petroSlides} petro />
       <section className="petro-proof" aria-label="Diferenciais da Linha Petro">

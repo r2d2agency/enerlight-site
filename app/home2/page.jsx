@@ -1,4 +1,7 @@
 import Header from "../../components/sections/Header";
+import { getSegmentList } from "../../components/sections/Segments";
+
+export const dynamic = "force-dynamic";
 import Contact from "../../components/sections/Contact";
 import { Arrow } from "../../components/ui";
 import { articles } from "../../components/articles";
@@ -51,10 +54,11 @@ function Link({ href, children, variant = "primary", ...rest }) {
   return <a href={href} className={`h2-btn h2-btn--${variant}`} {...rest}>{children}<Arrow /></a>;
 }
 
-export default function Home2() {
+export default async function Home2() {
+  const segmentList = await getSegmentList();
   return <>
     <a className="skip" href="#inicio">Ir para o conteúdo</a>
-    <Header />
+    <Header segmentList={segmentList} />
     <main className="h2" id="inicio">
 
       {/* 1. Topo: uma foto, uma frase, um botão */}

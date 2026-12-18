@@ -1,7 +1,10 @@
-import { articles } from "../components/articles";
 import { siteUrl } from "../lib/seo";
+import { getArticles } from "../lib/content";
 
-export default function sitemap() {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap() {
+  const articles = await getArticles();
   const pages = [
     ["/", 1, "weekly"],
     ["/segmentos/petro", 0.9, "monthly"],

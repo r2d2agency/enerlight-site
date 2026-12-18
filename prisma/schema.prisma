@@ -1,0 +1,115 @@
+// Schema do banco da Enerlight. Provider: Postgres (Easypanel).
+// DATABASE_URL deve ser definida nas variáveis de ambiente do serviço.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Usuários da área administrativa
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(EDITOR)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+// Produtos em destaque
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  category    String
+  description String
+  image       String?
+  pdf         String?
+  pdfPage     Int?
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("products")
+}
+
+// Catálogos (PDFs das linhas)
+model Catalog {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  pdf       String
+  image     String?
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("catalogs")
+}
+
+// Projetos realizados
+model Project {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  category     String
+  photo        String?
+  text         String
+  illustrative Boolean  @default(false)
+  order        Int      @default(0)
+  published    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("projects")
+}
+
+// Segmentos de mercado
+model Segment {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  photo       String?
+  href        String?
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("segments")
+}
+
+// Artigos técnicos
+model Article {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  label       String
+  title       String
+  description String
+  paragraphs  String[]
+  sourceLabel String?
+  sourceHref  String?
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("articles")
+}

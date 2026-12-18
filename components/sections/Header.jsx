@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Action } from "../ui";
-import { segments } from "./Segments";
 
 const links = [["Projeto Luminotécnico", "#projeto-luminotecnico"], ["Produtos", "#produtos"], ["Catálogos", "#catalogos"], ["Projetos", "#projetos"], ["Calculadora", "#calculadora"], ["Artigos", "#artigos"], ["Universidade", "#universidade"]];
 
-export default function Header({ homePath = "" }) {
+// segmentList: vem do banco (via servidor) no formato [{ slug, title, href }].
+export default function Header({ homePath = "", segmentList = [] }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -47,7 +47,7 @@ export default function Header({ homePath = "" }) {
           <summary>Segmentos <span className="segment-toggle-icon" aria-hidden="true" /></summary>
           <div className="nav-segment-list">
             <a href={homePath + "#segmentos"} onClick={closeNavigation}>Todos os segmentos</a>
-            {segments.map(([id, name]) => <a href={id === "postos" ? "/segmentos/petro" : `${homePath}#segmento-${id}`} key={id} onClick={closeNavigation}>{name}</a>)}
+            {segmentList.map(({ slug, title, href }) => <a href={href || `${homePath}#segmento-${slug}`} key={slug} onClick={closeNavigation}>{title}</a>)}
           </div>
         </details>
         {links.map(([name, href]) => <a key={href} href={homePath + href} onClick={closeNavigation}>{name}</a>)}

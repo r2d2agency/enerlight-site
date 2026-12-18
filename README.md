@@ -12,6 +12,36 @@ Home institucional responsiva em Next.js. O projeto pode ser executado em Docker
 
 O orçamento abre um e-mail preenchido para o contato público da Enerlight. Para alterar o destino no Easypanel, defina `ENERLIGHT_CONTACT_EMAIL` nas variáveis de ambiente do serviço.
 
+## Área administrativa
+
+O site tem um painel em `/admin` para gerenciar usuários e o conteúdo exibido na home (produtos, catálogos, projetos, segmentos e artigos). Os dados ficam num banco **Postgres** acessado via Prisma.
+
+### Passo a passo no Easypanel
+
+1. No mesmo projeto, crie um serviço **Postgres**.
+2. No serviço do site, em **Environment**, adicione:
+   - `DATABASE_URL` — a string de conexão do Postgres (host interno do serviço).
+   - `AUTH_SECRET` — segredo da sessão. Gere com `openssl rand -base64 32`.
+   - `ADMIN_EMAIL` e `ADMIN_PASSWORD` — usados só para criar o primeiro administrador no seed.
+3. Faça o deploy. O container aplica as migrações (`prisma migrate deploy`) automaticamente ao iniciar.
+4. Rode o seed uma vez para popular o conteúdo e criar o admin:
+   ```sh
+   npm run db:seed
+   ```
+   (no Easypanel, execute pelo console do serviço; ou rode localmente apontando para o mesmo `DATABASE_URL`)
+5. Acesse `/admin/login` com o e-mail e a senha definidos no seed.
+
+Depois do primeiro acesso, crie/redefina usuários pelo painel em **Usuários**. Troque a senha inicial.
+
+### Perfis
+
+- **Administrador**: gerencia usuários e todo o conteúdo.
+- **Editor**: gerencia o conteúdo, sem acesso aos usuários.
+
+### Enquanto o banco não estiver populado
+
+As seções do site continuam exibindo o conteúdo embutido no código (`lib/content.js`), então nada quebra antes do seed. Assim que houver itens no banco, eles passam a valer automaticamente.
+
 ## Rodar localmente
 
 ```sh
