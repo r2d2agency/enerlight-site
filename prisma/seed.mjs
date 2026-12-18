@@ -1,9 +1,11 @@
 // Popula o banco com o conteúdo atual do site e cria o primeiro administrador.
 // Uso: npm run db:seed  (requer DATABASE_URL, AUTH_SECRET e ADMIN_EMAIL/ADMIN_PASSWORD)
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
+import { createRequire } from "node:module";
 
 const prisma = new PrismaClient();
+// O bcryptjs é resolvido a partir do diretório do app (standalone traz suas dependências lá).
+const bcrypt = createRequire(process.cwd() + "/")("bcryptjs");
 
 const products = [
   { slug: "petro-e100", name: "Petro E100", category: "Linha Petro", description: "Luminária para forro de postos e lojas de conveniência.", pdf: "petro", pdfPage: 3, order: 0 },
