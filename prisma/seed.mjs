@@ -89,9 +89,10 @@ async function main() {
   if (!password) {
     console.warn("ADMIN_PASSWORD não definida: administrador não foi criado. Defina a variável e rode de novo.");
   } else {
+    // Ao rodar de novo, redefine a senha para a ADMIN_PASSWORD informada.
     await prisma.user.upsert({
       where: { email },
-      update: { role: "ADMIN", active: true },
+      update: { role: "ADMIN", active: true, passwordHash: await bcrypt.hash(password, 12) },
       create: { email, name: "Administrador", role: "ADMIN", active: true, passwordHash: await bcrypt.hash(password, 12) }
     });
     console.log(`Administrador pronto: ${email}`);
