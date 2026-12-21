@@ -155,7 +155,8 @@ function ImagesField({ item }) {
       {list.map((url, i) => (
         <div className="admin-repeat" key={`${url}-${i}`}>
           <img src={url} alt="" className="admin-thumb" />
-          <input name="images" defaultValue={url} readOnly aria-label={`Foto ${i + 1}`} />
+          <input type="hidden" name="images" value={url} />
+          <span className="hint" style={{ flex: 1, wordBreak: "break-all" }}>{url}</span>
           <button className="admin-btn admin-btn--danger" type="button" onClick={() => setList(list.filter((_, j) => j !== i))}>Remover</button>
         </div>
       ))}
