@@ -2,6 +2,15 @@
 // Uso: npm run db:seed  (requer DATABASE_URL, AUTH_SECRET e ADMIN_EMAIL/ADMIN_PASSWORD)
 import { PrismaClient } from "@prisma/client";
 import { createRequire } from "node:module";
+import { loadEnvFile } from "node:process";
+
+// O Node não lê .env sozinho: carrega se existir (variáveis já definidas no
+// ambiente do container têm prioridade).
+try {
+  loadEnvFile(".env");
+} catch {
+  // sem .env: usa as variáveis do ambiente
+}
 
 const prisma = new PrismaClient();
 // O bcryptjs é resolvido a partir do diretório do app (standalone traz suas dependências lá).
