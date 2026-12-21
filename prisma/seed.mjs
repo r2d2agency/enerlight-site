@@ -20,10 +20,17 @@ try {
 
 const prisma = new PrismaClient();
 
+const categories = [
+  { slug: "linhas", name: "Linhas" },
+  { slug: "linha-petro", name: "Linha Petro", parent: "linhas" },
+  { slug: "linha-projetores", name: "Linha Projetores", parent: "linhas" },
+  { slug: "linha-publica", name: "Linha Pública", parent: "linhas" }
+];
+
 const products = [
-  { slug: "petro-e100", name: "Petro E100", category: "Linha Petro", description: "Luminária para forro de postos e lojas de conveniência.", pdf: "petro", pdfPage: 3, order: 0 },
-  { slug: "proj-e100", name: "Proj E100", category: "Linha Projetores", description: "Projetor LED para aplicações esportivas e áreas comuns.", pdf: "projetores", pdfPage: 3, order: 1 },
-  { slug: "lpv-st60", name: "LPV ST60", category: "Linha Pública", description: "Luminária LED para projetos de iluminação viária.", pdf: "publica", pdfPage: 3, order: 2 }
+  { slug: "petro-e100", code: "PE-100", name: "Petro E100", category: "Linha Petro", description: "Luminária para forro de postos e lojas de conveniência.", pdf: "petro", pdfPage: 3, order: 0, categories: ["linha-petro"] },
+  { slug: "proj-e100", code: "PR-100", name: "Proj E100", category: "Linha Projetores", description: "Projetor LED para aplicações esportivas e áreas comuns.", pdf: "projetores", pdfPage: 3, order: 1, categories: ["linha-projetores"] },
+  { slug: "lpv-st60", code: "LP-60", name: "LPV ST60", category: "Linha Pública", description: "Luminária LED para projetos de iluminação viária.", pdf: "publica", pdfPage: 3, order: 2, categories: ["linha-publica"] }
 ];
 
 const catalogs = [
@@ -83,8 +90,28 @@ const articles = [
 ].map((item, order) => ({ ...item, order }));
 
 async function main() {
-  for (const data of products) {
-    await prisma.product.upsert({ where: { slug: data.slug }, update: data, create: data });
+  const categoryIds = {};
+  for (const { slug, name, parent } of categories) {
+    const row = await prisma.category.upsert({
+      where: { slug },
+      update: { name },
+      create: { slug, name }
+    });
+    categoryIds[slug] = row.id;
+  }
+  // Segundo passo: vincula subcategorias à categoria mãe.
+  for (const { slug, parent } of categories) {
+    if (parent) await prisma.category.update({ where: { slug }, data: { parentId: categoryIds[parent] } });
+  }
+
+  for (const { categories: productCategories = [], ...data } of products) {
+    const links = { connect: productCategories.map((slug) => ({ id: categoryIds[slug] })) };
+    await prisma.product.upsert({
+      where: { slug: data.slug },
+      update: data,
+      create: { ...data, categories: links }
+    });
+    await prisma.product.update({ where: { slug: data.slug }, data: { categories: links } });
   }
   for (const data of catalogs) {
     await prisma.catalog.upsert({ where: { slug: data.slug }, update: data, create: data });

@@ -32,20 +32,78 @@ enum Role {
 
 // Produtos em destaque
 model Product {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  name        String
-  category    String
-  description String
-  image       String?
-  pdf         String?
-  pdfPage     Int?
-  order       Int      @default(0)
-  published   Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String            @id @default(cuid())
+  slug         String            @unique
+  code         String? // código do produto
+  name         String
+  category     String
+  description  String
+  image        String?
+  pdf          String? // catálogo
+  pdfPage      Int?
+  datasheetUrl String? // PDF da ficha técnica
+  order        Int               @default(0)
+  published    Boolean           @default(true)
+  images       ProductImage[]
+  videos       ProductVideo[]
+  specs        ProductSpec[]
+  categories   Category[]        @relation("ProductCategories")
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   @@map("products")
+}
+
+// Categorias com subcategorias (parentId) e um produto em várias categorias.
+model Category {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  name      String
+  parentId  String?
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Category[] @relation("CategoryTree")
+  products  Product[]  @relation("ProductCategories")
+  order     Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("categories")
+}
+
+// Fotos do produto (galeria do modal)
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String?
+  order     Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+// Vídeos do YouTube
+model ProductVideo {
+  id        String  @id @default(cuid())
+  url       String
+  title     String?
+  order     Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_videos")
+}
+
+// Dados técnicos (um por linha: título + descrição)
+model ProductSpec {
+  id        String  @id @default(cuid())
+  title     String
+  value     String
+  order     Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_specs")
 }
 
 // Catálogos (PDFs das linhas)

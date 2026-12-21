@@ -2,3 +2,6 @@ node_modules/
 .next/
 .env*
 !.env.example
+
+# Arquivos enviados pelo painel (conteúdo do cliente)
+uploads/

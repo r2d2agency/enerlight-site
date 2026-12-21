@@ -3,21 +3,40 @@ import { prisma } from "../../../../lib/db";
 import { contentConfig } from "../config";
 import { deleteContent } from "../../actions";
 import { ContentForm } from "./content-form";
+import { ImportProducts } from "./import-products";
 
 export const dynamic = "force-dynamic";
 
-export default async function ContentPage({ params }) {
+export default async function ContentPage({ params, searchParams }) {
   const { kind } = await params;
   const config = contentConfig[kind];
   if (!config) notFound();
 
-  const items = await prisma[config.model].findMany({ orderBy: [{ order: "asc" }, { createdAt: "asc" }] });
+  const { q, categoria } = await searchParams;
+  const categories = kind === "produtos" || kind === "categorias" ? await prisma.category.findMany({ orderBy: { name: "asc" } }) : [];
+
+  const where = {};
+  if (kind === "produtos") {
+    if (q) where.OR = [{ name: { contains: q, mode: "insensitive" } }, { code: { contains: q, mode: "insensitive" } }, { slug: { contains: q, mode: "insensitive" } }];
+    if (categoria) where.categories = { some: { slug: categoria } };
+  }
+
+  const items = await prisma[config.model].findMany({
+    where,
+    orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+    include: config.model === "product"
+      ? { images: true, videos: true, specs: true, categories: true }
+      : undefined
+  });
+
+  const categoryName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
 
   function display(item, column) {
     const value = item[column];
     if (column === "published") {
       return <span className={`admin-pill ${value ? "admin-pill--on" : "admin-pill--off"}`}>{value ? "Publicado" : "Rascunho"}</span>;
     }
+    if (column === "parentId") return value ? (categoryName[value] || value) : "Principal";
     return value ?? "—";
   }
 
@@ -26,9 +45,21 @@ export default async function ContentPage({ params }) {
       <h1>{config.title}</h1>
       <p className="lead">{config.lead}</p>
 
+      {kind === "produtos" && <>
+        <form className="admin-toolbar" method="get">
+          <input name="q" defaultValue={q || ""} placeholder="Buscar por nome, código ou slug" aria-label="Buscar produtos" className="admin-search" />
+          <select name="categoria" defaultValue={categoria || ""} aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+            {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+          </select>
+          <button className="admin-btn" type="submit">Filtrar</button>
+        </form>
+        <ImportProducts />
+      </>}
+
       <div className="admin-card admin-editor">
         <h2>Novo item</h2>
-        <ContentForm kind={kind} fields={config.fields} />
+        <ContentForm kind={kind} fields={config.fields} categories={categories} />
       </div>
 
       <table className="admin-table">
@@ -41,7 +72,7 @@ export default async function ContentPage({ params }) {
               {config.columns.map((column) => <td key={column} className={column === "slug" ? "slug" : ""}>{display(item, column)}</td>)}
               <td>
                 <div className="admin-row-actions">
-                  <ContentForm kind={kind} fields={config.fields} item={item} trigger="Editar" />
+                  <ContentForm kind={kind} fields={config.fields} item={item} categories={categories} trigger="Editar" />
                   <form action={deleteContent.bind(null, kind)}>
                     <input type="hidden" name="id" value={item.id} />
                     <button className="admin-btn admin-btn--danger" type="submit">Excluir</button>
@@ -50,7 +81,7 @@ export default async function ContentPage({ params }) {
               </td>
             </tr>
           ))}
-          {items.length === 0 && <tr><td colSpan={config.columns.length + 1}>Nenhum item cadastrado.</td></tr>}
+          {items.length === 0 && <tr><td colSpan={config.columns.length + 1}>Nenhum item encontrado.</td></tr>}
         </tbody>
       </table>
     </>

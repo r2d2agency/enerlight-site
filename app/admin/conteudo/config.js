@@ -13,8 +13,25 @@ export const contentConfig = {
       { name: "image", label: "Imagem", type: "text", hint: "Caminho em public, ex.: /images/produtos/petro-e100.webp" },
       { name: "pdf", label: "Catálogo (PDF)", type: "text", hint: "Ex.: petro" },
       { name: "pdfPage", label: "Página do PDF", type: "number" },
+      { name: "datasheetUrl", label: "Datasheet (PDF)", type: "text", hint: "URL do PDF da ficha técnica, ex.: /uploads/ficha.pdf", full: true },
       { name: "order", label: "Ordem", type: "number" },
-      { name: "published", label: "Publicado", type: "checkbox" }
+      { name: "published", label: "Publicado", type: "checkbox" },
+      { name: "categoryIds", label: "Categorias", type: "categories", full: true },
+      { name: "images", label: "Fotos", type: "images" },
+      { name: "videos", label: "Vídeos", type: "videos" },
+      { name: "specs", label: "Dados técnicos", type: "specs" }
+    ]
+  },
+  categorias: {
+    title: "Categorias",
+    lead: "Categorias e subcategorias usadas para filtrar os produtos.",
+    model: "category",
+    columns: ["name", "slug", "parentId"],
+    fields: [
+      { name: "name", label: "Nome", type: "text", required: true },
+      { name: "slug", label: "Identificador (slug)", type: "text", required: true },
+      { name: "parentId", label: "Categoria mãe", type: "select", optionsKey: "parents", hint: "Deixe vazio para uma categoria principal." },
+      { name: "order", label: "Ordem", type: "number" }
     ]
   },
   catalogos: {

@@ -6,6 +6,7 @@ const nav = [
   { href: "/admin", label: "Visão geral" },
   { href: "/admin/usuarios", label: "Usuários" },
   { href: "/admin/conteudo/produtos", label: "Produtos" },
+  { href: "/admin/conteudo/categorias", label: "Categorias" },
   { href: "/admin/conteudo/catalogos", label: "Catálogos" },
   { href: "/admin/conteudo/projetos", label: "Projetos" },
   { href: "/admin/conteudo/segmentos", label: "Segmentos" },

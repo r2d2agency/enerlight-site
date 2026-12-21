@@ -2,6 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
 import { prisma } from "../../lib/db";
 import {
   createSession,
@@ -100,6 +103,7 @@ export async function deleteUser(form) {
 
 const CONTENT = {
   produtos: { model: "product", path: "/admin/conteudo/produtos" },
+  categorias: { model: "category", path: "/admin/conteudo/categorias" },
   catalogos: { model: "catalog", path: "/admin/conteudo/catalogos" },
   projetos: { model: "project", path: "/admin/conteudo/projetos" },
   segmentos: { model: "segment", path: "/admin/conteudo/segmentos" },
@@ -107,7 +111,8 @@ const CONTENT = {
 };
 
 const FIELDS = {
-  product: ["slug", "name", "category", "description", "image", "pdf", "pdfPage", "order", "published"],
+  product: ["slug", "code", "name", "category", "description", "image", "pdf", "pdfPage", "datasheetUrl", "order", "published"],
+  category: ["slug", "name", "parentId", "order"],
   catalog: ["slug", "title", "pdf", "image", "order", "published"],
   project: ["slug", "name", "category", "photo", "text", "illustrative", "order", "published"],
   segment: ["slug", "title", "description", "photo", "href", "order", "published"],
@@ -116,6 +121,34 @@ const FIELDS = {
 
 const INT_FIELDS = new Set(["order", "pdfPage"]);
 const BOOL_FIELDS = new Set(["published", "illustrative"]);
+
+// Listas de fotos, vídeos e dados técnicos do produto. No update elas são
+// recriadas por inteiro (os registros antigos são apagados).
+function lines(form, key) {
+  return Array.from(form.getAll(key)).map((v) => String(v).trim());
+}
+
+function productRelations(form, updating) {
+  const images = lines(form, "images").filter(Boolean);
+  const videoUrls = lines(form, "videoUrls");
+  const videoTitles = lines(form, "videoTitles");
+  const specTitles = lines(form, "specTitles");
+  const specValues = lines(form, "specValues");
+
+  const videos = videoUrls
+    .map((url, i) => ({ url, title: videoTitles[i] || null, order: i }))
+    .filter((v) => v.url);
+  const specs = specTitles
+    .map((title, i) => ({ title, value: specValues[i] || "", order: i }))
+    .filter((s) => s.title);
+
+  const relate = (rows) => updating ? { deleteMany: {}, create: rows } : { create: rows };
+  return {
+    images: relate(images.map((url, order) => ({ url, order }))),
+    videos: relate(videos),
+    specs: relate(specs)
+  };
+}
 
 function parseContent(model, form) {
   const data = {};
@@ -143,6 +176,15 @@ export async function saveContent(kind, prev, form) {
     return { error: "Escreva ao menos um parágrafo." };
   }
 
+  if (model === "product") {
+    Object.assign(data, productRelations(form, Boolean(id)));
+    const categoryIds = form.getAll("categoryIds").map(String).filter(Boolean);
+    data.categories = id
+      ? { set: categoryIds.map((cid) => ({ id: cid })) }
+      : { connect: categoryIds.map((cid) => ({ id: cid })) };
+  }
+  if (model === "category" && data.parentId === id) data.parentId = null;
+
   try {
     if (id) await prisma[model].update({ where: { id }, data });
     else await prisma[model].create({ data });
@@ -154,6 +196,158 @@ export async function saveContent(kind, prev, form) {
   revalidatePath(entry.path);
   revalidatePath("/");
   return { ok: "Conteúdo salvo." };
+}
+
+const UPLOAD_TYPES = {
+  "image/webp": ".webp",
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/gif": ".gif",
+  "application/pdf": ".pdf"
+};
+const MAX_UPLOAD = 15 * 1024 * 1024; // 15 MB
+
+// Recebe um ou mais arquivos e devolve as URLs públicas em /uploads.
+export async function uploadFiles(_prev, form) {
+  await requireUser();
+  const files = form.getAll("files").filter((f) => f && typeof f === "object" && f.size > 0);
+  if (!files.length) return { error: "Selecione ao menos um arquivo." };
+
+  const dir = path.join(process.cwd(), "uploads");
+  await mkdir(dir, { recursive: true });
+  const urls = [];
+
+  for (const file of files) {
+    const ext = UPLOAD_TYPES[file.type];
+    if (!ext) return { error: `Tipo não aceito: ${file.name}. Use WebP, PNG, JPG, GIF ou PDF.` };
+    if (file.size > MAX_UPLOAD) return { error: `Arquivo muito grande: ${file.name} (máximo 15 MB).` };
+    const name = `${randomUUID()}${ext}`;
+    await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
+    urls.push(`/uploads/${name}`);
+  }
+  return { ok: `${urls.length} arquivo(s) enviado(s).`, urls };
+}
+
+// Parser de CSV simples com suporte a aspas e vírgula dentro de campos.
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  const src = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch === '"' && src[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(field); field = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && src[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.some((c) => c.trim())) rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if (row.some((c) => c.trim())) rows.push(row);
+  return rows;
+}
+
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+// Colunas aceitas na planilha (nome amigável → campo).
+const IMPORT_COLUMNS = {
+  "slug": "slug",
+  "codigo": "code",
+  "codigo do produto": "code",
+  "nome": "name",
+  "categoria": "category",
+  "descricao": "description",
+  "imagem": "image",
+  "pdf": "pdf",
+  "pagina pdf": "pdfPage",
+  "datasheet": "datasheetUrl",
+  "datasheet url": "datasheetUrl",
+  "ordem": "order",
+  "publicado": "published",
+  "fotos": "images",
+  "imagens": "images",
+  "videos": "videos",
+  "dados tecnicos": "specs"
+};
+
+export async function importProducts(_prev, form) {
+  await requireUser();
+  const file = form.get("file");
+  if (!file || typeof file !== "object" || !file.size) return { error: "Selecione o arquivo CSV exportado do Excel." };
+
+  const text = await file.text();
+  const rows = parseCsv(text);
+  if (rows.length < 2) return { error: "A planilha precisa de um cabeçalho e ao menos uma linha." };
+
+  const header = rows[0].map((h) => IMPORT_COLUMNS[norm(h)] || null);
+  if (!header.includes("name")) return { error: 'A primeira linha deve ter os títulos das colunas, incluindo "Nome".' };
+
+  // Listas dentro de uma célula: itens separados por ";" e, dados técnicos, "titulo=valor".
+  const splitList = (v) => (v || "").split(";").map((s) => s.trim()).filter(Boolean);
+
+  let count = 0;
+  const errors = [];
+  for (let r = 1; r < rows.length; r++) {
+    const record = {};
+    header.forEach((key, i) => { if (key) record[key] = (rows[r][i] || "").trim(); });
+    if (!record.name) continue;
+
+    const slug = record.slug || norm(record.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const images = splitList(record.images);
+    const videos = splitList(record.videos);
+    const specs = splitList(record.specs).map((pair, order) => {
+      const [title, ...rest] = pair.split("=");
+      return { title: title.trim(), value: rest.join("=").trim(), order };
+    }).filter((s) => s.title);
+
+    const data = {
+      slug,
+      code: record.code || null,
+      name: record.name,
+      category: record.category || "Geral",
+      description: record.description || "",
+      image: record.image || null,
+      pdf: record.pdf || null,
+      pdfPage: record.pdfPage ? parseInt(record.pdfPage, 10) || null : null,
+      datasheetUrl: record.datasheetUrl || null,
+      order: record.order ? parseInt(record.order, 10) || 0 : r,
+      published: record.published ? !/^(nao|não|false|0)$/i.test(record.published) : true
+    };
+
+    try {
+      await prisma.product.upsert({
+        where: { slug },
+        update: {
+          ...data,
+          images: { deleteMany: {}, create: images.map((url, order) => ({ url, order })) },
+          videos: { deleteMany: {}, create: videos.map((url, order) => ({ url, order })) },
+          specs: { deleteMany: {}, create: specs }
+        },
+        create: {
+          ...data,
+          images: { create: images.map((url, order) => ({ url, order })) },
+          videos: { create: videos.map((url, order) => ({ url, order })) },
+          specs: { create: specs }
+        }
+      });
+      count++;
+    } catch {
+      errors.push(`Linha ${r + 1}: ${record.name}`);
+    }
+  }
+
+  revalidatePath("/admin/conteudo/produtos");
+  revalidatePath("/");
+  if (!count) return { error: "Nenhum produto importado." };
+  return { ok: `${count} produto(s) importado(s).${errors.length ? ` Falhas: ${errors.join(", ")}.` : ""}` };
 }
 
 export async function deleteContent(kind, form) {
