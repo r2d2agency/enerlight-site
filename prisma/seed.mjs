@@ -1,8 +1,8 @@
 // Popula o banco com o conteúdo atual do site e cria o primeiro administrador.
 // Uso: npm run db:seed  (requer DATABASE_URL, AUTH_SECRET e ADMIN_EMAIL/ADMIN_PASSWORD)
 import { PrismaClient } from "@prisma/client";
-import { createRequire } from "node:module";
 import { loadEnvFile } from "node:process";
+import { hashPassword } from "../lib/password.js";
 
 // O Node não lê .env sozinho: carrega se existir (variáveis já definidas no
 // ambiente do container têm prioridade).
@@ -13,8 +13,6 @@ try {
 }
 
 const prisma = new PrismaClient();
-// O bcryptjs é resolvido a partir do diretório do app (standalone traz suas dependências lá).
-const bcrypt = createRequire(process.cwd() + "/")("bcryptjs");
 
 const products = [
   { slug: "petro-e100", name: "Petro E100", category: "Linha Petro", description: "Luminária para forro de postos e lojas de conveniência.", pdf: "petro", pdfPage: 3, order: 0 },
@@ -103,8 +101,8 @@ async function main() {
     // Ao rodar de novo, redefine a senha para a ADMIN_PASSWORD informada.
     await prisma.user.upsert({
       where: { email },
-      update: { role: "ADMIN", active: true, passwordHash: await bcrypt.hash(password, 12) },
-      create: { email, name: "Administrador", role: "ADMIN", active: true, passwordHash: await bcrypt.hash(password, 12) }
+      update: { role: "ADMIN", active: true, passwordHash: hashPassword(password) },
+      create: { email, name: "Administrador", role: "ADMIN", active: true, passwordHash: hashPassword(password) }
     });
     console.log(`Administrador pronto: ${email}`);
   }
