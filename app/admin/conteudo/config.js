@@ -10,7 +10,7 @@ export const contentConfig = {
       { name: "slug", label: "Identificador (slug)", type: "text", required: true, hint: "Usado na imagem e no endereço. Ex.: petro-e100" },
       { name: "category", label: "Categoria", type: "text", required: true },
       { name: "description", label: "Descrição", type: "textarea", full: true },
-      { name: "image", label: "Imagem", type: "text", hint: "Caminho em public, ex.: /images/produtos/petro-e100.webp" },
+      { name: "image", label: "Imagem de destaque", type: "image", hint: "Imagem principal exibida no card da vitrine.", full: true },
       { name: "pdf", label: "Catálogo (PDF)", type: "text", hint: "Ex.: petro" },
       { name: "pdfPage", label: "Página do PDF", type: "number" },
       { name: "datasheetUrl", label: "Datasheet (PDF)", type: "text", hint: "URL do PDF da ficha técnica, ex.: /uploads/ficha.pdf", full: true },
