@@ -2,7 +2,13 @@
 // Uso: npm run db:seed  (requer DATABASE_URL, AUTH_SECRET e ADMIN_EMAIL/ADMIN_PASSWORD)
 import { PrismaClient } from "@prisma/client";
 import { loadEnvFile } from "node:process";
-import { hashPassword } from "../lib/password.js";
+import { randomBytes, scryptSync } from "node:crypto";
+
+// Mesmo formato de lib/password.js: scrypt:<salt hex>:<hash hex>
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  return `scrypt:${salt.toString("hex")}:${scryptSync(password, salt, 64).toString("hex")}`;
+}
 
 // O Node não lê .env sozinho: carrega se existir (variáveis já definidas no
 // ambiente do container têm prioridade).
