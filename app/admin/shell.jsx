@@ -20,8 +20,10 @@ export async function AdminShell({ children }) {
   return (
     <div className="admin-shell">
       <aside className="admin-side">
-        <Link className="brand" href="/admin"><img src="/images/logo.webp" alt="" width="120" height="30" />Painel</Link>
-        {nav.map((item) => <Link key={item.href} className="nav" href={item.href}>{item.label}</Link>)}
+        <Link className="admin-brand" href="/admin"><img src="/images/logo.webp" alt="" width="120" height="30" /><span>Painel</span></Link>
+        <nav className="admin-menu" aria-label="Menu do painel">
+          {nav.map((item) => <Link key={item.href} className="admin-menu-link" href={item.href}>{item.label}</Link>)}
+        </nav>
         <span className="spacer" />
         <span className="who">{user.name} · {user.role === "ADMIN" ? "Administrador" : "Editor"}</span>
         <form action={logoutAction}><button className="logout" type="submit">Sair</button></form>
