@@ -90,10 +90,15 @@ export const contentConfig = {
       { name: "label", label: "Etiqueta", type: "text", hint: "Ex.: IRC, IP, Garantia" },
       { name: "description", label: "Resumo", type: "textarea", full: true },
       { name: "paragraphs", label: "Parágrafos", type: "textarea", full: true, hint: "Separe cada parágrafo por uma linha em branco." },
+      { name: "cover", label: "Imagem de capa", type: "image", full: true },
+      { name: "publishedAt", label: "Data de publicação", type: "date", hint: "Usada no filtro por data." },
       { name: "sourceLabel", label: "Fonte (texto)", type: "text" },
       { name: "sourceHref", label: "Fonte (link)", type: "text" },
       { name: "order", label: "Ordem", type: "number" },
-      { name: "published", label: "Publicado", type: "checkbox" }
+      { name: "published", label: "Publicado", type: "checkbox" },
+      { name: "categoryIds", label: "Categorias", type: "categories", full: true },
+      { name: "images", label: "Fotos", type: "images" },
+      { name: "videos", label: "Vídeos", type: "videos" }
     ]
   }
 };

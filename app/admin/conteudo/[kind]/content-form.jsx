@@ -74,7 +74,7 @@ export function ContentForm({ kind, fields, item, trigger, categories = [] }) {
             <label htmlFor={id}>{field.label}</label>
             {field.type === "textarea"
               ? <textarea id={id} name={field.name} defaultValue={value(field)} />
-              : <input id={id} name={field.name} type={field.type === "number" ? "number" : "text"} defaultValue={value(field)} required={field.required} />}
+              : <input id={id} name={field.name} type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"} defaultValue={field.type === "date" && item?.[field.name] ? new Date(item[field.name]).toISOString().slice(0, 10) : value(field)} required={field.required} />}
             {field.hint && <span className="hint">{field.hint}</span>}
           </div>
         );

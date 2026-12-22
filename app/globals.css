@@ -713,3 +713,20 @@ h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: .94; text-wrap:
 .product-specs th { color: #5d6b7c; font-weight: 600; width: 42%; }
 .product-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
 @media (max-width: 760px) { .product-modal-grid { grid-template-columns: 1fr; padding: 4px 18px 20px; } }
+
+/* Artigos: data, capa, galeria, vídeos e filtro */
+.article-date { color: #5d6b7c; font-size: 14px; margin: -6px 0 18px; }
+.article-cover { width: 100%; border-radius: 16px; margin: 8px 0 22px; }
+.article-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 22px 0; }
+.article-gallery img { width: 100%; border-radius: 12px; aspect-ratio: 4 / 3; object-fit: cover; }
+.article-videos { display: grid; gap: 20px; margin: 24px 0; }
+.article-videos figure { margin: 0; }
+.article-video { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.article-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.article-videos figcaption { font-size: 14px; color: #5d6b7c; margin-top: 6px; }
+.article-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+.article-tools label { display: flex; gap: 6px; align-items: center; font-size: 14px; color: #5d6b7c; }
+.article-tools input, .article-tools select { padding: 8px 10px; border: 1px solid #cfd7e2; border-radius: 8px; font: inherit; font-size: 14px; background: #fff; }
+.article-related { margin: 40px 0; }
+.article-related h2 { font-family: var(--display-font); color: var(--navy); font-size: 26px; margin: 0 0 16px; }
+.products-more { margin-top: 24px; }

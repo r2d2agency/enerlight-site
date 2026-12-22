@@ -18,6 +18,7 @@ export default async function Products() {
       <div className="wrap">
         <div className="section-copy"><Kicker>Conheça os modelos</Kicker><h2>Luminárias em destaque.</h2></div>
         <ProductCatalog products={highlights} />
+        <div className="products-more"><Action href="/produtos" variant="dark">Ver todos os produtos</Action></div>
       </div>
     </div>
   </section>;

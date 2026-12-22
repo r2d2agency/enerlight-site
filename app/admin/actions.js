@@ -116,11 +116,12 @@ const FIELDS = {
   catalog: ["slug", "title", "pdf", "image", "order", "published"],
   project: ["slug", "name", "category", "photo", "text", "illustrative", "order", "published"],
   segment: ["slug", "title", "description", "photo", "href", "order", "published"],
-  article: ["slug", "label", "title", "description", "sourceLabel", "sourceHref", "order", "published"]
+  article: ["slug", "label", "title", "description", "cover", "publishedAt", "sourceLabel", "sourceHref", "order", "published"]
 };
 
 const INT_FIELDS = new Set(["order", "pdfPage"]);
 const BOOL_FIELDS = new Set(["published", "illustrative"]);
+const DATE_FIELDS = new Set(["publishedAt"]);
 
 // Listas de fotos, vídeos e dados técnicos do produto. No update elas são
 // recriadas por inteiro (os registros antigos são apagados).
@@ -156,6 +157,7 @@ function parseContent(model, form) {
     if (field === "paragraphs") continue;
     if (INT_FIELDS.has(field)) data[field] = int(form, field);
     else if (BOOL_FIELDS.has(field)) data[field] = bool(form, field);
+    else if (DATE_FIELDS.has(field)) { const v = str(form, field); data[field] = v ? new Date(v) : new Date(); }
     else data[field] = str(form, field) || null;
   }
   if (model === "article") {
@@ -182,6 +184,21 @@ export async function saveContent(kind, prev, form) {
     data.image = fix(data.image);
     data.datasheetUrl = fix(data.datasheetUrl);
     Object.assign(data, productRelations(form, Boolean(id)));
+    const categoryIds = form.getAll("categoryIds").map(String).filter(Boolean);
+    data.categories = id
+      ? { set: categoryIds.map((cid) => ({ id: cid })) }
+      : { connect: categoryIds.map((cid) => ({ id: cid })) };
+  }
+  if (model === "article") {
+    const fix = (url) => (url && url.startsWith("/app/uploads/") ? url.slice(4) : url);
+    data.cover = fix(data.cover);
+    const relate = (rows) => id ? { deleteMany: {}, create: rows } : { create: rows };
+    const images = lines(form, "images").filter(Boolean).map((url, order) => ({ url: fix(url), order }));
+    const videoUrls = lines(form, "videoUrls");
+    const videoTitles = lines(form, "videoTitles");
+    const videos = videoUrls.map((url, i) => ({ url, title: videoTitles[i] || null, order: i })).filter((v) => v.url);
+    data.images = relate(images);
+    data.videos = relate(videos);
     const categoryIds = form.getAll("categoryIds").map(String).filter(Boolean);
     data.categories = id
       ? { set: categoryIds.map((cid) => ({ id: cid })) }

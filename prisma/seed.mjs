@@ -122,8 +122,11 @@ async function main() {
   for (const data of segments) {
     await prisma.segment.upsert({ where: { slug: data.slug }, update: data, create: data });
   }
-  for (const data of articles) {
+  const articleCategories = { "irc-na-iluminacao": "linha-petro", "grau-de-protecao-ip": "linha-projetores", "garantia-das-luminarias": "linha-publica" };
+  for (const { ...data } of articles) {
     await prisma.article.upsert({ where: { slug: data.slug }, update: data, create: data });
+    const cat = articleCategories[data.slug];
+    if (cat) await prisma.article.update({ where: { slug: data.slug }, data: { categories: { connect: { id: categoryIds[cat] } } } });
   }
 
   const email = (process.env.ADMIN_EMAIL || "admin@enerlight.com.br").toLowerCase();

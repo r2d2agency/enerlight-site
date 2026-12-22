@@ -63,6 +63,7 @@ model Category {
   parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
   children  Category[] @relation("CategoryTree")
   products  Product[]  @relation("ProductCategories")
+  articles  Article[]  @relation("ArticleCategories")
   order     Int        @default(0)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
@@ -162,12 +163,39 @@ model Article {
   title       String
   description String
   paragraphs  String[]
+  cover       String?
+  publishedAt DateTime @default(now())
   sourceLabel String?
   sourceHref  String?
   order       Int      @default(0)
   published   Boolean  @default(true)
+  images      ArticleImage[]
+  videos      ArticleVideo[]
+  categories  Category[]     @relation("ArticleCategories")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@map("articles")
+}
+
+model ArticleImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String?
+  order     Int     @default(0)
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@map("article_images")
+}
+
+model ArticleVideo {
+  id        String  @id @default(cuid())
+  url       String
+  title     String?
+  order     Int     @default(0)
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@map("article_videos")
 }
