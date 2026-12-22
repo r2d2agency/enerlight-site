@@ -8,10 +8,8 @@ export default {
   // Arquivos enviados pelo painel ficam em /uploads e são servidos pela API,
   // já que só /public é servido estaticamente pelo Next.
   async rewrites() {
-    return [
-      { source: "/uploads/:path*", destination: "/api/uploads/:path*" },
-      // URLs antigas salvas com o caminho do disco (/app/uploads/...).
-      { source: "/app/uploads/:path*", destination: "/api/uploads/:path*" }
-    ];
+    // /uploads já é uma rota real do app; só redireciona URLs antigas
+    // salvas com o caminho do disco (/app/uploads/...).
+    return [{ source: "/app/uploads/:path*", destination: "/uploads/:path*" }];
   }
 };
