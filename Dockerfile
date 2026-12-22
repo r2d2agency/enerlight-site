@@ -57,5 +57,6 @@ COPY --from=build --chown=node:node /app/node_modules/pure-rand ./prisma-cli/nod
 COPY --from=build --chown=node:node /app/node_modules/tinyexec ./prisma-cli/node_modules/tinyexec
 USER node
 EXPOSE 3000
-# Aplica as migrações pendentes e sobe o servidor.
-CMD ["sh", "-c", "node prisma-cli/node_modules/prisma/build/index.js migrate deploy && node server.js"]
+# Sincroniza o schema com o banco e sobe o servidor. O db push não depende do
+# histórico de migrações e não apaga dados existentes (aborta se houver perda).
+CMD ["sh", "-c", "node prisma-cli/node_modules/prisma/build/index.js db push --skip-generate && node server.js"]
