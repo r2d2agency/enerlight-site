@@ -730,3 +730,13 @@ h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: .94; text-wrap:
 .article-related { margin: 40px 0; }
 .article-related h2 { font-family: var(--display-font); color: var(--navy); font-size: 26px; margin: 0 0 16px; }
 .products-more { margin-top: 24px; }
+
+/* Páginas internas com menu fixo: degradê azul no topo para o menu translúcido
+   manter contraste, sumindo para o branco antes do conteúdo. */
+.top-gradient {
+  position: relative;
+  background: linear-gradient(180deg, #031a3d 0, #031a3dcc min(70px, 8vw), #031a3d00 clamp(150px, 17vw, 200px)) no-repeat;
+}
+/* O texto começa abaixo da faixa azul, para o menu ficar sobre o degradê escuro. */
+.technical-article { padding-top: 120px; }
+.technical-article .article-date { margin-top: 0; }

@@ -41,7 +41,7 @@ export default async function ArticlePage({ params }) {
 
   return <>
     <Header homePath="/" segmentList={segments} />
-    <main className="wrap inner-page technical-article" id="inicio">
+    <main className="wrap inner-page technical-article top-gradient" id="inicio">
       <JsonLd data={articleData} />
       <Action href="/#artigos" variant="dark" arrow={false}>Voltar aos artigos</Action>
       <article>
