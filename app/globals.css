@@ -735,8 +735,8 @@ h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: .94; text-wrap:
    manter contraste, sumindo para o branco antes do conteúdo. */
 .top-gradient {
   position: relative;
-  background: linear-gradient(180deg, #031a3d 0, #031a3dcc min(70px, 8vw), #031a3d00 clamp(150px, 17vw, 200px)) no-repeat;
+  background: linear-gradient(180deg, #031a3d 0, #031a3d99 min(60px, 7vw), #031a3d00 clamp(120px, 13vw, 150px)) no-repeat;
 }
-/* O texto começa abaixo da faixa azul, para o menu ficar sobre o degradê escuro. */
-.technical-article { padding-top: 120px; }
+/* Espaço para o menu fixo; o gradiente cobre só essa faixa. */
+.technical-article { padding-top: 104px; }
 .technical-article .article-date { margin-top: 0; }
