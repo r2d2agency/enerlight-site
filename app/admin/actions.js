@@ -177,6 +177,10 @@ export async function saveContent(kind, prev, form) {
   }
 
   if (model === "product") {
+    // Aceita "/app/uploads/..." colado, mas guarda a URL pública "/uploads/...".
+    const fix = (url) => (url && url.startsWith("/app/uploads/") ? url.slice(4) : url);
+    data.image = fix(data.image);
+    data.datasheetUrl = fix(data.datasheetUrl);
     Object.assign(data, productRelations(form, Boolean(id)));
     const categoryIds = form.getAll("categoryIds").map(String).filter(Boolean);
     data.categories = id
