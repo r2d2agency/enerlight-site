@@ -4,4 +4,4 @@ node_modules/
 !.env.example
 
 # Arquivos enviados pelo painel (conteúdo do cliente)
-uploads/
+/uploads/
