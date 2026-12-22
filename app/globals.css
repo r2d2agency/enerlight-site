@@ -733,10 +733,19 @@ h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: .94; text-wrap:
 
 /* Páginas internas com menu fixo: degradê azul no topo para o menu translúcido
    manter contraste, sumindo para o branco antes do conteúdo. */
-.top-gradient {
-  position: relative;
-  background: linear-gradient(180deg, #031a3d 0, #031a3d99 min(60px, 7vw), #031a3d00 clamp(120px, 13vw, 150px)) no-repeat;
+/* Faixa de largura total, atrás do menu fixo. */
+.top-gradient::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  height: clamp(120px, 13vw, 150px);
+  background: linear-gradient(180deg, #031a3d 0, #031a3d99 min(60px, 7vw), #031a3d00 100%);
+  pointer-events: none;
 }
+.top-gradient { position: relative; }
 /* Espaço para o menu fixo; o gradiente cobre só essa faixa. */
 .technical-article { padding-top: 104px; }
 .technical-article .article-date { margin-top: 0; }
