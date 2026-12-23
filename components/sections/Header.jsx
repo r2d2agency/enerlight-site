@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Action } from "../ui";
 
-const links = [["Projeto Luminotécnico", "#projeto-luminotecnico"], ["Produtos", "/produtos"], ["Catálogos", "#catalogos"], ["Projetos", "#projetos"], ["Calculadora", "#calculadora"], ["Artigos", "#artigos"], ["Universidade", "#universidade"]];
+const links = [["Projeto Luminotécnico", "#projeto-luminotecnico"], ["Produtos", "#produtos"], ["Catálogos", "#catalogos"], ["Projetos", "#projetos"], ["Calculadora", "#calculadora"], ["Artigos", "#artigos"], ["Universidade", "#universidade"]];
 
 // segmentList: vem do banco (via servidor) no formato [{ slug, title, href }].
 export default function Header({ homePath = "", segmentList = [] }) {
