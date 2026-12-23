@@ -7,6 +7,8 @@ export default async function sitemap() {
   const articles = await getArticles();
   const pages = [
     ["/", 1, "weekly"],
+    ["/produtos", 0.9, "weekly"],
+    ["/blog", 0.8, "weekly"],
     ["/segmentos/petro", 0.9, "monthly"],
     ["/contato", 0.8, "yearly"],
     ["/universidade", 0.5, "monthly"],

@@ -749,3 +749,18 @@ h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: .94; text-wrap:
 /* Espaço para o menu fixo; o gradiente cobre só essa faixa. */
 .technical-article { padding-top: 104px; }
 .technical-article .article-date { margin-top: 0; }
+
+/* Blog */
+.blog-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0 10px; }
+.blog-tools input[type="search"], .blog-tools select, .blog-tools input[type="date"] { padding: 10px 14px; border: 1px solid #cfd7e2; border-radius: 999px; font: inherit; font-size: 14px; background: #fff; }
+.blog-tools input[type="search"] { flex: 1; min-width: 180px; }
+.blog-tools label { display: flex; gap: 6px; align-items: center; font-size: 14px; color: #5d6b7c; }
+.blog-count { font-size: 13px; color: #5d6b7c; margin: 0 0 22px; }
+.blog-lead { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; overflow: hidden; background: #fff; border: 1px solid #d6e3f0; border-radius: 18px; margin-bottom: 22px; text-decoration: none; color: inherit; }
+.blog-lead-media { background: #eef2f7; min-height: 220px; display: grid; place-items: center; color: #385979; font-weight: 700; }
+.blog-lead-media img { width: 100%; height: 100%; object-fit: cover; }
+.blog-lead-copy { padding: clamp(18px, 3vw, 32px); display: flex; flex-direction: column; }
+.blog-lead-copy h2 { margin: 6px 0 10px; font-family: var(--display-font); font-size: clamp(26px, 3.4vw, 40px); line-height: 1.05; color: var(--navy); }
+.blog-lead-copy .action { align-self: start; margin-top: auto; }
+.article-card-cover { width: calc(100% + 2 * clamp(14px, 2vw, 24px)); margin: calc(-1 * clamp(14px, 2vw, 24px)) calc(-1 * clamp(14px, 2vw, 24px)) 12px; aspect-ratio: 16 / 9; object-fit: cover; }
+@media (max-width: 760px) { .blog-lead { grid-template-columns: 1fr; } }
